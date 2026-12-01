@@ -1,0 +1,16 @@
+node_modules/
+.turbo/
+dist/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+apps/api/src/generated/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+# Keep brand assets (logo) out of Git: store them in the Railway bucket.
+**/brand-assets/

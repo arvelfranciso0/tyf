@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "biomejs.biome",
+    "bradlc.vscode-tailwindcss",
+    "Prisma.prisma",
+    "vitest.explorer",
+    "ms-playwright.playwright",
+    "EditorConfig.EditorConfig",
+    "ms-azuretools.vscode-containers",
+    "github.vscode-pull-request-github",
+    "usernamehw.errorlens"
+  ],
+  "unwantedRecommendations": ["esbenp.prettier-vscode", "dbaeumer.vscode-eslint"]
+}

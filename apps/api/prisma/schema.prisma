@@ -1,0 +1,296 @@
+// Money is integer centavos. Input rules live in @tyf/shared.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  LEADER
+  EDITOR
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum RegistrationSource {
+  ONLINE
+  WALK_IN
+}
+
+enum PaymentMethod {
+  FREE
+  GCASH
+  VENUE
+  CASH
+  WAIVED
+}
+
+enum RegistrationStatus {
+  PENDING
+  PAID
+  CONFIRMED
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum MediaKind {
+  POST_PHOTO
+  EVENT_COVER
+  RECEIPT
+  LOGO
+  QR_CODE
+  OTHER
+}
+
+enum MessageTopic {
+  JOIN_FELLOWSHIP
+  PRAYER_REQUEST
+  EVENT_QUESTION
+  PARTNERING
+  OTHER
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(EDITOR)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime? @db.Timestamptz
+  createdAt    DateTime  @default(now()) @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @db.Timestamptz
+
+  eventsCreated       Event[]        @relation("EventCreatedBy")
+  posts               Post[]
+  mediaUploaded       Media[]
+  transactionsCreated Transaction[]
+  walkInsRegistered   Registration[] @relation("RegisteredBy")
+  checkIns            Registration[] @relation("CheckedInBy")
+  paymentsVerified    Registration[] @relation("VerifiedBy")
+  auditLogs           AuditLog[]
+}
+
+/// express-session store table
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire])
+  @@map("session")
+}
+
+model Event {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  description String
+  startsAt    DateTime      @db.Timestamptz
+  endsAt      DateTime?     @db.Timestamptz
+  location    String
+  feeCents    Int           @default(0)
+  status      PublishStatus @default(DRAFT)
+  publishedAt DateTime?     @db.Timestamptz
+  coverId     String?       @unique
+  createdById String
+  createdAt   DateTime      @default(now()) @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @db.Timestamptz
+
+  cover         Media?         @relation("EventCover", fields: [coverId], references: [id], onDelete: SetNull)
+  createdBy     User           @relation("EventCreatedBy", fields: [createdById], references: [id])
+  registrations Registration[]
+  posts         Post[]
+  transactions  Transaction[]
+
+  @@index([status, startsAt])
+}
+
+model Registration {
+  id      String             @id @default(cuid())
+  /// TYF-XXXX, encoded in the ticket QR
+  code    String             @unique
+  eventId String
+  source  RegistrationSource @default(ONLINE)
+
+  name           String
+  mobile         String?
+  email          String?
+  age            Int?
+  church         String?
+  guardianName   String?
+  guardianMobile String?
+  firstTime      Boolean @default(false)
+
+  payment      PaymentMethod
+  amountCents  Int                @default(0)
+  gcashRef     String?
+  status       RegistrationStatus @default(PENDING)
+  paidAt       DateTime?          @db.Timestamptz
+  verifiedById String?
+
+  checkedInAt    DateTime? @db.Timestamptz
+  checkedInById  String?
+  /// Leader who entered a walk-in
+  registeredById String?
+
+  /// Data Privacy Act consent time
+  consentAt DateTime @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  verifiedBy   User?        @relation("VerifiedBy", fields: [verifiedById], references: [id])
+  checkedInBy  User?        @relation("CheckedInBy", fields: [checkedInById], references: [id])
+  registeredBy User?        @relation("RegisteredBy", fields: [registeredById], references: [id])
+  transaction  Transaction?
+
+  @@index([eventId, status])
+  @@index([eventId, checkedInAt])
+  @@index([eventId, name])
+  @@index([mobile])
+}
+
+model Post {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  excerpt     String
+  /// TipTap document
+  body        Json
+  status      PublishStatus @default(DRAFT)
+  publishedAt DateTime?     @db.Timestamptz
+  eventId     String?
+  authorId    String
+  createdAt   DateTime      @default(now()) @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @db.Timestamptz
+
+  event  Event?  @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  author User    @relation(fields: [authorId], references: [id])
+  photos Media[] @relation("PostPhotos")
+
+  @@index([status, publishedAt])
+  @@index([eventId])
+}
+
+model Media {
+  id            String    @id @default(cuid())
+  kind          MediaKind
+  bucketKey     String    @unique
+  /// Private files are served only through presigned URLs
+  isPrivate     Boolean   @default(false)
+  mimeType      String
+  sizeBytes     Int
+  width         Int?
+  height        Int?
+  caption       String?
+  sortOrder     Int       @default(0)
+  postId        String?
+  transactionId String?
+  uploadedById  String
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+
+  post        Post?        @relation("PostPhotos", fields: [postId], references: [id], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  eventCover  Event?       @relation("EventCover")
+  uploadedBy  User         @relation(fields: [uploadedById], references: [id])
+
+  @@index([postId, sortOrder])
+  @@index([transactionId])
+}
+
+model Category {
+  id        String          @id @default(cuid())
+  name      String
+  type      TransactionType
+  isActive  Boolean         @default(true)
+  sortOrder Int             @default(0)
+
+  transactions Transaction[]
+
+  @@unique([name, type])
+}
+
+model Transaction {
+  id             String          @id @default(cuid())
+  date           DateTime        @db.Date
+  type           TransactionType
+  amountCents    Int
+  description    String
+  categoryId     String
+  eventId        String?
+  /// One income row per paid registration
+  registrationId String?         @unique
+  createdById    String
+  /// Soft delete only
+  deletedAt      DateTime?       @db.Timestamptz
+  createdAt      DateTime        @default(now()) @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @db.Timestamptz
+
+  category     Category      @relation(fields: [categoryId], references: [id])
+  event        Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  registration Registration? @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+  createdBy    User          @relation(fields: [createdById], references: [id])
+  receipts     Media[]
+
+  @@index([date])
+  @@index([eventId])
+  @@index([type, date])
+}
+
+model Message {
+  id        String       @id @default(cuid())
+  name      String
+  email     String
+  topic     MessageTopic @default(OTHER)
+  body      String
+  readAt    DateTime?    @db.Timestamptz
+  createdAt DateTime     @default(now()) @db.Timestamptz
+
+  @@index([readAt, createdAt])
+}
+
+model Testimony {
+  id          String   @id @default(cuid())
+  quote       String
+  attribution String
+  permission  Boolean  @default(false)
+  isPublished Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz
+}
+
+/// Editable site details such as GCash and bank info
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}

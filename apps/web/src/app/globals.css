@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Brand tokens from the TYF prototype: stone neutrals, logo orange and gold as accents. */
+@theme {
+  --font-display: var(--font-eb-garamond), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --color-brand: #f06020;
+  --color-brand-gold: #f0a010;
+  --color-accent: #c2410c;
+  --color-accent-soft: #fff1e8;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-line: #e7e5e4;
+  --color-sunk: #f7f6f4;
+  --color-good: #1c7445;
+  --color-bad: #b0392d;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display font-semibold tracking-tight text-balance;
+  }
+}

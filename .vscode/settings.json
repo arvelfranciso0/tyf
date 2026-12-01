@@ -1,0 +1,64 @@
+{
+  // Formatting: Biome formats and fixes on save; Prettier/ESLint are not used in this repo.
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  "[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[json]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[css]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[prisma]": { "editor.defaultFormatter": "Prisma.prisma" },
+  "[markdown]": { "editor.formatOnSave": false, "editor.wordWrap": "on" },
+
+  // Editor basics shared by everyone.
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.rulers": [110],
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+
+  // TypeScript and imports.
+  "typescript.preferences.importModuleSpecifier": "shortest",
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  "javascript.updateImportsOnFileMove.enabled": "always",
+
+  // Tailwind CSS 4: class suggestions inside className and template strings.
+  "tailwindCSS.experimental.configFile": "apps/web/src/app/globals.css",
+  "files.associations": { "*.css": "tailwindcss" },
+
+  // Keep search and the file tree free of build output.
+  "files.exclude": {
+    "**/.turbo": true,
+    "**/node_modules": true
+  },
+  "search.exclude": {
+    "**/.next": true,
+    "**/dist": true,
+    "**/src/generated": true,
+    "**/pnpm-lock.yaml": true,
+    "**/test-results": true,
+    "**/playwright-report": true
+  },
+  "files.readonlyInclude": {
+    "**/src/generated/**": true
+  },
+
+  // Group config files under their parent in the explorer.
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, turbo.json, biome.json, tsconfig*.json, .npmrc",
+    "*.ts": "${capture}.test.ts",
+    "*.tsx": "${capture}.test.tsx",
+    ".env.example": ".env*",
+    "README.md": "CLAUDE.md, .editorconfig, .gitattributes"
+  },
+
+  "git.branchProtection": ["main"],
+  "git.branchProtectionPrompt": "alwaysCommitToNewBranch"
+}

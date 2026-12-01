@@ -1,0 +1,12 @@
+# Same line endings (LF) on every machine, so Windows and macOS contributors don't fight the formatter.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
