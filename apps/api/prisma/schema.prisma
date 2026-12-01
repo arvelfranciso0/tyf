@@ -54,6 +54,14 @@ enum MediaKind {
   OTHER
 }
 
+enum LinkKind {
+  PODCAST
+  LIVESTREAM
+  VIDEO
+  FACEBOOK
+  OTHER
+}
+
 enum MessageTopic {
   JOIN_FELLOWSHIP
   PRAYER_REQUEST
@@ -94,26 +102,29 @@ model Session {
 }
 
 model Event {
-  id          String        @id @default(cuid())
-  slug        String        @unique
-  title       String
-  description String
-  startsAt    DateTime      @db.Timestamptz
-  endsAt      DateTime?     @db.Timestamptz
-  location    String
-  feeCents    Int           @default(0)
-  status      PublishStatus @default(DRAFT)
-  publishedAt DateTime?     @db.Timestamptz
-  coverId     String?       @unique
-  createdById String
-  createdAt   DateTime      @default(now()) @db.Timestamptz
-  updatedAt   DateTime      @updatedAt @db.Timestamptz
+  id                   String        @id @default(cuid())
+  slug                 String        @unique
+  title                String
+  description          String
+  startsAt             DateTime      @db.Timestamptz
+  endsAt               DateTime?     @db.Timestamptz
+  location             String
+  feeCents             Int           @default(0)
+  /// False for podcasts, worship nights and open fellowships: no registration form
+  requiresRegistration Boolean       @default(true)
+  status               PublishStatus @default(DRAFT)
+  publishedAt          DateTime?     @db.Timestamptz
+  coverId              String?       @unique
+  createdById          String
+  createdAt            DateTime      @default(now()) @db.Timestamptz
+  updatedAt            DateTime      @updatedAt @db.Timestamptz
 
   cover         Media?         @relation("EventCover", fields: [coverId], references: [id], onDelete: SetNull)
   createdBy     User           @relation("EventCreatedBy", fields: [createdById], references: [id])
   registrations Registration[]
   posts         Post[]
   transactions  Transaction[]
+  links         Link[]
 
   @@index([status, startsAt])
 }
@@ -180,6 +191,7 @@ model Post {
   event  Event?  @relation(fields: [eventId], references: [id], onDelete: SetNull)
   author User    @relation(fields: [authorId], references: [id])
   photos Media[] @relation("PostPhotos")
+  links  Link[]
 
   @@index([status, publishedAt])
   @@index([eventId])
@@ -233,6 +245,8 @@ model Transaction {
   eventId        String?
   /// One income row per paid registration
   registrationId String?         @unique
+  /// Rows saved together in one batch entry share this id
+  batchId        String?
   createdById    String
   /// Soft delete only
   deletedAt      DateTime?       @db.Timestamptz
@@ -248,6 +262,27 @@ model Transaction {
   @@index([date])
   @@index([eventId])
   @@index([type, date])
+  @@index([batchId])
+}
+
+/// Podcast, livestream, video or Facebook link; belongs to exactly one event or post (DB check constraint)
+model Link {
+  id        String   @id @default(cuid())
+  kind      LinkKind @default(OTHER)
+  /// Button text; a default per kind is used when empty
+  label     String?
+  /// http(s) URLs only, checked by the shared schema
+  url       String
+  sortOrder Int      @default(0)
+  eventId   String?
+  postId    String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  event Event? @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  post  Post?  @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, sortOrder])
+  @@index([postId, sortOrder])
 }
 
 model Message {
