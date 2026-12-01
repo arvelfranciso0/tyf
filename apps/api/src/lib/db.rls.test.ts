@@ -27,7 +27,9 @@ const ids = {
   registration: `${id}-reg`,
   category: "",
 };
-const code = `TYF-${id.slice(-4).toUpperCase()}`;
+const suffix = id.slice(-3).toUpperCase();
+/** Test ticket codes: the first letter differs per purpose, so they can never collide. */
+const codes = { seeded: `TYF-S${suffix}`, publicTicket: `TYF-P${suffix}`, paid: `TYF-X${suffix}` };
 
 const ADMIN: Actor = { role: "ADMIN", userId: ids.admin };
 const LEADER: Actor = { role: "LEADER", userId: ids.leader };
@@ -91,7 +93,9 @@ describe.skipIf(!ready)("row-level security", () => {
         authorId: ids.editor,
       },
     });
-    await db.registration.create({ data: { ...registrationData(), id: ids.registration, code } });
+    await db.registration.create({
+      data: { ...registrationData(), id: ids.registration, code: codes.seeded },
+    });
     const category = await db.category.upsert({
       where: { name_type: { name: "Registration", type: "INCOME" } },
       update: {},
@@ -183,7 +187,7 @@ describe.skipIf(!ready)("row-level security", () => {
     });
 
     it("lets the public register and read back only their own ticket", async () => {
-      const ticket = `TYF-P${id.slice(-3).toUpperCase()}`;
+      const ticket = codes.publicTicket;
       const created = await withDb({ role: "PUBLIC", ticketCode: ticket }, (tx) =>
         tx.registration.create({ data: { ...registrationData(), code: ticket } }),
       );
@@ -197,7 +201,7 @@ describe.skipIf(!ready)("row-level security", () => {
     it("stops the public from creating a paid or checked-in registration", async () => {
       const result = await attempt(PUBLIC, (tx) =>
         tx.registration.createMany({
-          data: [{ ...registrationData(), code: `TYF-X${id.slice(-3).toUpperCase()}`, status: "PAID" }],
+          data: [{ ...registrationData(), code: codes.paid, status: "PAID" }],
         }),
       );
       expect(result).toBe("denied");
