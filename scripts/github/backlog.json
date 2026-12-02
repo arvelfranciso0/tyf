@@ -1,0 +1,254 @@
+[
+  {
+    "milestone": "M2 Database and auth",
+    "title": "Admin login with email and password",
+    "labels": ["api", "web"],
+    "body": "Login, logout and `GET /auth/me` with argon2 password hashes and express-session cookies. Login page in the admin area.",
+    "feature": "Admin login with email and password, sessions and logout"
+  },
+  {
+    "milestone": "M2 Database and auth",
+    "title": "Roles and protected routes",
+    "labels": ["api", "web"],
+    "body": "Set the RLS actor from the session (ADMIN, LEADER, EDITOR). requireRole() middleware. Admin pages redirect to login when signed out.",
+    "feature": "Role-based access: actor from session, requireRole middleware, protected admin pages"
+  },
+  {
+    "milestone": "M2 Database and auth",
+    "title": "Audit log for admin changes",
+    "labels": ["api"],
+    "body": "Helper that writes an AuditLog row (before and after) for every admin change.",
+    "feature": "Audit log helper used by every admin change"
+  },
+  {
+    "milestone": "M2 Database and auth",
+    "title": "Manage admin users",
+    "labels": ["api", "web"],
+    "body": "Admins create users, set roles and deactivate accounts.",
+    "feature": "Admin user management: create users, set roles, deactivate"
+  },
+  {
+    "milestone": "M3 Public site",
+    "title": "Public layout and navigation",
+    "labels": ["web"],
+    "body": "Header with logo, footer, hamburger menu on phones and tablets.",
+    "feature": "Public site layout: header, footer and hamburger menu"
+  },
+  {
+    "milestone": "M3 Public site",
+    "title": "Home page",
+    "labels": ["web"],
+    "body": "Hero, four pillars, mission and vision, upcoming events, stories, testimonies carousel, support us, call to action.",
+    "feature": "Home page matching the prototype"
+  },
+  {
+    "milestone": "M3 Public site",
+    "title": "About page",
+    "labels": ["web"],
+    "body": "Mission, vision, what we do, Facebook call to action.",
+    "feature": "About page with mission, vision and what we do"
+  },
+  {
+    "milestone": "M3 Public site",
+    "title": "Contact page and messages",
+    "labels": ["api", "web"],
+    "body": "Contact form with topics. Messages are saved and shown in the admin inbox.",
+    "feature": "Contact form and admin messages inbox"
+  },
+  {
+    "milestone": "M3 Public site",
+    "title": "Support us page",
+    "labels": ["api", "web"],
+    "body": "Where gifts go, GCash QR and number, bank transfer, give in person, ways to help, giving FAQ. Details come from site settings.",
+    "feature": "Support us page with giving details from site settings"
+  },
+  {
+    "milestone": "M4 Events",
+    "title": "Events API",
+    "labels": ["api"],
+    "body": "Public list and detail (published only), admin create, edit, publish and delete, with links and requiresRegistration.",
+    "feature": "Events API: public list and detail, admin CRUD with links and requiresRegistration"
+  },
+  {
+    "milestone": "M4 Events",
+    "title": "Public events pages",
+    "labels": ["web"],
+    "body": "Upcoming and past events. Event page with Listen and watch links, and registration only when the event needs it.",
+    "feature": "Public events list and event detail pages"
+  },
+  {
+    "milestone": "M4 Events",
+    "title": "Admin event editor",
+    "labels": ["web"],
+    "body": "Create and edit events, Needs registration checkbox, links section, Google search preview.",
+    "feature": "Admin event editor with links and needs-registration option"
+  },
+  {
+    "milestone": "M4 Events",
+    "title": "Add to calendar",
+    "labels": ["api", "web"],
+    "body": "Google Calendar link in Philippine time and an .ics download for iPhone and Outlook.",
+    "feature": "Add to calendar: Google Calendar link and .ics file"
+  },
+  {
+    "milestone": "M4 Events",
+    "title": "Refresh public pages after changes",
+    "labels": ["api", "web"],
+    "body": "The API calls /api/revalidate on Next.js when events or posts change.",
+    "feature": "Revalidate public pages when events or posts change"
+  },
+  {
+    "milestone": "M5 Registration",
+    "title": "Online registration",
+    "labels": ["api", "web"],
+    "body": "Only the name is required. Guardian details for under-18s. GCash reference or pay at the venue. Data privacy consent.",
+    "feature": "Online event registration form and API"
+  },
+  {
+    "milestone": "M5 Registration",
+    "title": "QR ticket page",
+    "labels": ["api", "web"],
+    "body": "Ticket with QR code and TYF-XXXX code, meant to be screenshotted.",
+    "feature": "Ticket page with QR code"
+  },
+  {
+    "milestone": "M5 Registration",
+    "title": "Email tickets",
+    "labels": ["api"],
+    "body": "Send the ticket by email through Resend when an email is given.",
+    "feature": "Email tickets with Resend"
+  },
+  {
+    "milestone": "M6 Door check-in",
+    "title": "Registrations list and search",
+    "labels": ["api", "web"],
+    "body": "Per-event list with counts (online, walk-in, first-timers, confirmed, awaiting payment, checked in) and search by name, code or mobile.",
+    "feature": "Admin registrations list with counts and search"
+  },
+  {
+    "milestone": "M6 Door check-in",
+    "title": "Check in by ticket",
+    "labels": ["api", "web"],
+    "body": "Scan the QR code with the phone camera or type the code. Results: welcome, already checked in, payment not confirmed, not found.",
+    "feature": "Door check-in by QR scan or ticket code"
+  },
+  {
+    "milestone": "M6 Door check-in",
+    "title": "Walk-in registration",
+    "labels": ["api", "web"],
+    "body": "Quick form, registered and checked in at once. Payment by cash, GCash or waived.",
+    "feature": "Walk-in registration at the door"
+  },
+  {
+    "milestone": "M6 Door check-in",
+    "title": "Mark paid",
+    "labels": ["api", "web"],
+    "body": "Mark a registration paid. This creates one Registration income transaction.",
+    "feature": "Mark registration paid and record income"
+  },
+  {
+    "milestone": "M7 Blog",
+    "title": "Blog API and public pages",
+    "labels": ["api", "web"],
+    "body": "Published posts list and detail, with links.",
+    "feature": "Blog API and public stories pages"
+  },
+  {
+    "milestone": "M7 Blog",
+    "title": "Admin post editor",
+    "labels": ["api", "web"],
+    "body": "TipTap editor, link to an event, links section, publish.",
+    "feature": "Admin post editor with TipTap and links"
+  },
+  {
+    "milestone": "M7 Blog",
+    "title": "Photo uploads",
+    "labels": ["api", "web"],
+    "body": "Presigned uploads to the Railway bucket, cover choice, captions.",
+    "feature": "Photo uploads to the storage bucket"
+  },
+  {
+    "milestone": "M7 Blog",
+    "title": "Photo galleries",
+    "labels": ["web"],
+    "body": "Gallery on posts and a full-screen photo viewer.",
+    "feature": "Photo gallery and full-screen viewer on posts"
+  },
+  {
+    "milestone": "M8 Finance",
+    "title": "Transactions list",
+    "labels": ["api", "web"],
+    "body": "Income and expenses in pesos, filters, totals by category and by event.",
+    "feature": "Finance transactions list with filters and totals"
+  },
+  {
+    "milestone": "M8 Finance",
+    "title": "Batch entry of expenses and income",
+    "labels": ["api", "web"],
+    "body": "Choose event, date and receipts once, add rows with +, see a running total, saved in one database transaction.",
+    "feature": "Batch entry of expenses and income"
+  },
+  {
+    "milestone": "M8 Finance",
+    "title": "Private receipts",
+    "labels": ["api", "web"],
+    "body": "Upload receipts as private files and view them through short-lived links.",
+    "feature": "Private receipt uploads for transactions"
+  },
+  {
+    "milestone": "M8 Finance",
+    "title": "Reports and CSV export",
+    "labels": ["api", "web"],
+    "body": "Summary report and CSV download.",
+    "feature": "Finance reports and CSV export"
+  },
+  {
+    "milestone": "M8 Finance",
+    "title": "Admin dashboard",
+    "labels": ["api", "web"],
+    "body": "Upcoming events, net income this month, balance, unread messages.",
+    "feature": "Admin dashboard"
+  },
+  {
+    "milestone": "M9 SEO and polish",
+    "title": "SEO metadata and structured data",
+    "labels": ["web"],
+    "body": "Metadata on every page, Open Graph images, JSON-LD (Organization, Event, BlogPosting).",
+    "feature": "SEO metadata, Open Graph and JSON-LD"
+  },
+  {
+    "milestone": "M9 SEO and polish",
+    "title": "Sitemap and robots",
+    "labels": ["web"],
+    "body": "Sitemap from published content. robots.txt blocks /admin. Ticket and registration pages are noindex.",
+    "feature": "Sitemap and robots.txt"
+  },
+  {
+    "milestone": "M9 SEO and polish",
+    "title": "Accessibility and performance pass",
+    "labels": ["web"],
+    "body": "Keyboard use, contrast, phone layouts, Lighthouse.",
+    "feature": "Accessibility and Lighthouse pass"
+  },
+  {
+    "milestone": "M10 Launch",
+    "title": "Deploy to Railway",
+    "labels": ["infra"],
+    "body": "Web, API, Postgres and bucket services, variables, domains.",
+    "feature": ""
+  },
+  {
+    "milestone": "M10 Launch",
+    "title": "Real content",
+    "labels": ["content"],
+    "body": "Real events, photos, testimonies (with permission), GCash and bank details, podcast links.",
+    "feature": ""
+  },
+  {
+    "milestone": "M10 Launch",
+    "title": "Train leaders on check-in",
+    "labels": ["content"],
+    "body": "Walk leaders through scanning tickets and registering walk-ins.",
+    "feature": ""
+  }
+]
