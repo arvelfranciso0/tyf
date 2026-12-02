@@ -247,6 +247,10 @@ before an agent finishes.
 
 ## Contributing
 
+Work is planned on the **TYF Project Tracker** board on GitHub. See
+[docs/project-board.md](docs/project-board.md) for the columns, how to move a card, and how a card
+becomes a branch, a pull request and finally Done.
+
 `main` is protected. All changes go through a pull request that passes CI.
 
 ```bash
