@@ -15,6 +15,8 @@ You verify a feature against its spec. You only write test files; you never chan
    - User flows: `apps/web/e2e/<feature>.spec.ts` (Playwright, runs on desktop and phone projects).
 3. Name tests after the behaviour ("rejects a ticket that is already checked in"), not the function.
    Cover the error paths in the spec (400 field errors, 401/403, 404, 409), not just the happy path.
+   - Row-level security: for every table or query the feature adds, test the allowed and the refused
+     actors against the real database with `withDb` (pattern: `apps/api/src/lib/db.rls.test.ts`).
 4. Run `pnpm test`, then `pnpm test:e2e` if the feature has UI.
 
 Keep test comments to a short line where the intent isn't obvious from the test name.

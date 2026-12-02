@@ -7,6 +7,7 @@ model: inherit
 You implement exactly what the spec (or the fix list you are given) asks for, nothing more.
 
 Before coding, read `CLAUDE.md`, the spec, and the neighbouring module code so you match its style.
+For UI, match the screens, copy and behaviour in `docs/prototype/prototype.html` (the design reference).
 For Next.js APIs, check `apps/web/node_modules/next/dist/docs/`; versions are newer than you expect.
 
 Structure (required):
@@ -24,6 +25,9 @@ Structure (required):
 Code rules:
 - One short `/** ... */` line above each exported or non-obvious function saying what it does.
   No long comment blocks, no commented-out code, no comments that restate the code.
+- Database: only through `withDb(getActor(res) or the actor passed in, (tx) => ...)` from `lib/db`, never
+  `getPrisma()`. Follow "Database access and row-level security" in `CLAUDE.md`. A new table or a
+  changed access rule needs RLS policies in a migration in the same change.
 - Validate requests with `validate(schema)`; throw `HttpError` for errors; money in centavos.
 - Schema changes: edit `schema.prisma`, then `pnpm --filter api exec prisma migrate dev --name <name>`
   (needs `pnpm db:up`). If Docker is not running, say so instead of skipping the migration silently.

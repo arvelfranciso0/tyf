@@ -8,7 +8,10 @@ Feature request: $ARGUMENTS
 
 Run these steps in order. Keep the user informed with one short line per step.
 
-1. **Plan.** Use the `planner` agent with the feature request. Show the user the spec path and its
+0. **Pull the prototype.** Follow steps 1 and 2 of `.claude/skills/prototype/SKILL.md` (pull the
+   artifact into `docs/prototype/`, report the version and what changed). Do not run its focus step.
+
+1. **Plan.** Use the `planner` agent with the feature request and the prototype path. Show the user the spec path and its
    acceptance criteria, then STOP and wait for approval or changes. Do not continue without approval.
 2. **Code.** Use the `coder` agent with the approved spec path.
 3. **Test.** Use the `tester` agent with the spec path. If any test fails, send the failure report to

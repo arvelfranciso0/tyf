@@ -14,3 +14,6 @@ apps/api/src/generated/
 .DS_Store
 # Keep brand assets (logo) out of Git: store them in the Railway bucket.
 **/brand-assets/
+
+# Prototype copy pulled from claude.ai (contains the embedded logo): never commit
+docs/prototype/

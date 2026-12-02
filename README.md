@@ -235,15 +235,46 @@ This repository includes Claude Code agents that take a feature from spec to tes
 | `tester` | Writes one test per acceptance criterion and runs them |
 | `reviewer` | Reviews the changes for bugs, security, structure and comments (read-only) |
 
-Start a feature in Claude Code:
+### Design prototype
 
-```
-/feature Public events list and event detail pages, with admin create/edit/publish
-```
+The clickable prototype is the design reference: it shows how every screen looks and how the system
+behaves. It lives on claude.ai: https://claude.ai/artifact/RRTJdvjiAhvCXtsPQgwkLU
 
-The workflow stops after the spec so you can approve it, then codes, tests and reviews. It never
-commits or pushes. Hooks in `.claude/settings.json` lint each edited file and run lint and type-check
-before an agent finishes.
+Your local copy is saved in `docs/prototype/`. That folder is git-ignored because the prototype embeds
+the TYF logo, so never commit it or send it through GitHub. Change the design on claude.ai, then pull
+it again. Changes always go from the prototype to the code, never the other way.
+
+### Steps to build a feature
+
+1. **Check the prototype.** Pull the latest version and see what changed:
+   ```
+   /prototype
+   ```
+   To understand one screen or flow before building it, name it:
+   ```
+   /prototype walk-in check-in
+   ```
+   This explains the fields, buttons and messages for that screen, and lists anything the plan or
+   code doesn't cover yet. It never changes code.
+2. **Build the feature.** Describe it in one line:
+   ```
+   /feature Public events list and event detail pages, with admin create/edit/publish
+   ```
+   This pulls the prototype again, then writes a spec in `docs/specs/`.
+3. **Approve the spec.** The workflow stops so you can read the acceptance criteria and ask for
+   changes. Nothing is coded until you approve.
+4. **Let it code, test and review.** The agents build the feature, write and run the tests, and review
+   the changes, fixing problems in a few rounds.
+5. **Check the result.** Read the report, try the feature with `pnpm dev`, and commit on your
+   `feature/<name>` branch. The workflow never commits or pushes.
+6. **Open a pull request** (see Contributing below).
+
+Hooks in `.claude/settings.json` lint each edited file and run lint and type-check before an agent
+finishes.
+
+**Access to the prototype:** `/prototype` and `/feature` read it with your own Claude account. If the
+artifact isn't shared with you, or you only receive a summary of it, the command tells you. Ask the
+owner to share it, or to send you the full `prototype.html` directly.
 
 ## Contributing
 

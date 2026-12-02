@@ -17,6 +17,18 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tyf
+          POSTGRES_PASSWORD: tyf
+          POSTGRES_DB: tyf
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tyf" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://tyf:tyf@localhost:5432/tyf
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -25,6 +37,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Apply migrations (including row-level security)
+        run: pnpm --filter api db:deploy
 
       - name: Lint and format (Biome)
         run: pnpm exec biome ci .

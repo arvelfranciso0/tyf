@@ -3,6 +3,9 @@
 A youth movement for Jesus Christ in Toledo City, Cebu, Philippines. Public site, blog, event
 registration with QR tickets and walk-ins, and an admin area (events, registrations, blog, finance).
 Full product plan: `docs/plan.md`. Feature specs: `docs/specs/`.
+Design reference (how the system looks and behaves): the prototype artifact https://claude.ai/artifact/RRTJdvjiAhvCXtsPQgwkLU,
+pulled to `docs/prototype/prototype.html` by `/feature`. That copy is git-ignored (it embeds the logo).
+The prototype informs the code, never the other way round.
 
 ## Stack
 - pnpm 11 workspaces + Turborepo. Node 22+.
@@ -82,6 +85,25 @@ packages/shared/src/
 - Validate every request with a schema from `@tyf/shared` using the `validate` middleware.
 - Check roles (ADMIN, LEADER, EDITOR) in Express on every protected route.
 - Every admin change writes an `AuditLog` row. Transactions are soft-deleted only.
+
+## Database access and row-level security (RLS)
+- Postgres RLS protects every table. Modules never use `getPrisma()`; they use
+  `withDb(actor, (tx) => ...)` from `apps/api/src/lib/db.ts`. It runs the callback in one transaction
+  as the restricted `tyf_app` role with `app.user_role`, `app.user_id` and `app.ticket_code` set.
+  A test fails if any file in `src/modules/` imports `lib/prisma`.
+- Actors: `PUBLIC` (default, `getActor(res)` in controllers), `AUTH` (login lookup only), `ADMIN`,
+  `LEADER`, `EDITOR`. Pass the actor from the controller to the service; never hard-code a staff role.
+- Keep the role checks in Express as well. RLS is the second lock, not the only one.
+- A write the actor can't read back fails on `create()` (it uses `RETURNING`). Use `createMany()` for
+  public inserts (messages) and audit log rows; for public registration, set `ticketCode` on the actor.
+- Policies live in migration SQL (Prisma can't express them): see
+  `apps/api/prisma/migrations/*_row_level_security/migration.sql`.
+- **New table:** in the same migration, `ENABLE ROW LEVEL SECURITY` and add policies per role. A test
+  fails if a table the app role can read has RLS off.
+- **Changed access rules:** write a new migration that drops and recreates the affected policies;
+  never edit an applied migration.
+- Test RLS against the real database with each relevant actor (`src/lib/db.rls.test.ts` shows how).
+  Seeds and migrations use the owner connection and are not limited by RLS.
 
 ## Domain rules
 - Money is integer centavos (`Int`), shown as pesos with `formatPeso`.

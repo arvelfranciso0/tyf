@@ -8,7 +8,7 @@
       "env": ["NEXT_PUBLIC_API_URL"]
     },
     "typecheck": { "dependsOn": ["^build"] },
-    "test": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
+    "test": { "dependsOn": ["^build"], "outputs": [], "env": ["DATABASE_URL"] },
     "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true }
   }
 }

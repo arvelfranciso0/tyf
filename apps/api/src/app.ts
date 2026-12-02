@@ -5,6 +5,7 @@ import { pinoHttp } from "pino-http";
 import { env } from "./config/env";
 import { docsRouter } from "./docs/docs.routes";
 import { logger } from "./lib/logger";
+import { actor } from "./middleware/actor";
 import { errorHandler, notFound } from "./middleware/error-handler";
 import { healthRouter } from "./modules/health/health.routes";
 import { API_PREFIX, DOCS_PATH, HEALTH_PATH, v1Router } from "./routes";
@@ -19,6 +20,7 @@ export function createApp(): Express {
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
   app.use(express.json({ limit: "1mb" }));
   app.use(pinoHttp({ logger }));
+  app.use(actor);
 
   if (env.API_DOCS ?? env.NODE_ENV !== "production") app.use(DOCS_PATH, docsRouter());
   app.use(HEALTH_PATH, healthRouter);
